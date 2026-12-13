@@ -28,7 +28,9 @@ class EnsureLabelIsApproved
  
         if ($user->label_status !== 'approved') {
             return response()->json([
-                'message' => 'Your label account is waiting approval.',
+               'message' => $user->label_status === 'pending'
+               ? 'Your label account is awaiting approval.'
+               : 'Your label account is not approved.',
                 'label_status' => $user->label_status
             ], 403);
         }

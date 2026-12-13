@@ -15,26 +15,24 @@ class TrackAccessTest extends TestCase
 {
     use RefreshDatabase;
 
-    
-private function createArtist(): array
-{
-    $user = User::factory()->create([
-        'role' => 'artist',
-        'email_verified_at' => now(),
-    ]);
+    private function createArtist(): array
+    {
+        $user = User::factory()->create([
+            'role' => 'artist',
+            'email_verified_at' => now(),
+        ]);
 
-    $profile = ArtistProfile::create([
-        'user_id' => $user->id,
-        'stage_name' => 'Test Artist ' . $user->id,
-        'bio' => 'Test artist biography',
-        'state' => 'Lagos',
-        'creative_roles' => ['singer'],
-        'social_handles' => ['instagram' => '@testartist'],
-    ]);
+        $profile = ArtistProfile::create([
+            'user_id' => $user->id,
+            'stage_name' => 'Test Artist '.$user->id,
+            'bio' => 'Test artist biography',
+            'state' => 'Lagos',
+            'creative_roles' => ['singer'],
+            'social_handles' => ['instagram' => '@testartist'],
+        ]);
 
-    return [$user, $profile];
-}
-
+        return [$user, $profile];
+    }
 
     private function createLabel(string $status = 'approved'): array
     {
@@ -84,6 +82,21 @@ private function createArtist(): array
 
         Storage::fake('local');
         Storage::fake('public');
+    }
+
+    public function test_guest_can_view_published_track_previews(): void
+    {
+        [, $artistProfile] = $this->createArtist();
+        $track = $this->createTrack($artistProfile);
+
+        $response = $this->getJson('/api/public/discovery/tracks');
+
+        $response->assertOk()
+            ->assertJsonPath('tracks.0.id', $track->id)
+            ->assertJsonPath('tracks.0.title', 'Test Track')
+            ->assertJsonPath('tracks.0.artist.name', $artistProfile->stage_name)
+            ->assertJsonMissingPath('tracks.0.audio_path')
+            ->assertJsonMissingPath('tracks.0.social_handles');
     }
 
     public function test_approved_label_can_discover_published_tracks(): void

@@ -61,7 +61,8 @@ class PointPurchaseController extends Controller
                     'purchase_id' => $purchase->id,
                     'artist_profile_id' => $artistProfile->id,
                     'package_code' => $purchase->package_code,
-                ]
+                ],
+                config('services.paystack.points_callback_url')
             );
 
             return response()->json([
@@ -179,6 +180,34 @@ class PointPurchaseController extends Controller
             'message' => 'Points credited successfully.',
             'points_added' => $purchase->points,
             'points_balance' => $pointsBalance,
+        ]);
+    }
+
+    public function transactions(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        if (! $user || $user->role !== 'artist') {
+            return response()->json([
+                'message' => 'Only artist account can access point transactions.',
+            ], 403);
+        }
+
+        $artist = $user->artistProfile;
+
+        if (! $artist) {
+            return response()->json([
+                'message' => 'Artist profile not found.',
+            ], 422);
+        }
+
+        $transactions = $artist->pointTransactions()
+            ->latest()
+            ->paginate(15);
+
+        return response()->json([
+            'points_balance' => (int) $artist->points_balance,
+            'transactions' => $transactions,
         ]);
     }
 }

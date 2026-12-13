@@ -25,11 +25,11 @@ class EmailVerificationController extends Controller
 
         if ($user->hasVerifiedEmail()) {
             return response()->json([
-                'message' => 'Your email has already neem verified'
+                'message' => 'Your email has already been verified'
             ]);
         }
 
-        if ($user->markEmailAsverified()) {
+        if ($user->markEmailAsVerified()) {
             event(new Verified($user));
         }
 

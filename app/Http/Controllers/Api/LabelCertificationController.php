@@ -47,6 +47,17 @@ class LabelCertificationController extends Controller
             ], 500);
         }
 
+        $durationMonths = (int) config(
+    'label_certification.duration_months',
+    12
+);
+
+if ($durationMonths <= 0) {
+    return response()->json([
+        'message' => 'Certification duration is not configured correctly.',
+    ], 500);
+}
+
         $purchase = LabelCertificationPurchase::create([
             'label_profile_id' => $labelProfile->id,
             'reference' => 'LBC-' . Str::upper(Str::random(24)),

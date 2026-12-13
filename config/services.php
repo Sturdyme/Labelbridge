@@ -22,9 +22,18 @@ return [
         'key' => env('RESEND_API_KEY'),
     ],
 
+    'google' => [
+    'client_id' => env('GOOGLE_CLIENT_ID'),
+    'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+    'redirect' => env('GOOGLE_REDIRECT_URI'),
+],
+
     'paystack' => [
         'secret_key' => env('PAYSTACK_SECRET_KEY'),
         'public_key' => env('PAYSTACK_PUBLIC_KEY'),
+        'callback_url' => env('PAYSTACK_CALLBACK_URL'),
+        'points_callback_url' => env('PAYSTACK_POINTS_CALLBACK_URL'),
+        'social_visibility_callback_url' => env('PAYSTACK_SOCIAL_VISIBILITY_CALLBACK_URL'),
     ],
 
     'ses' => [

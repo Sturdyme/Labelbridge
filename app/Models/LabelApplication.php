@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class LabelApplication extends Model
 {
@@ -17,7 +18,7 @@ class LabelApplication extends Model
         'invited_at',
         'invitation_expires_at',
         'invitation_responded_at',
-        'used_points'
+        'used_points',
     ];
 
     protected function casts(): array
@@ -39,5 +40,13 @@ class LabelApplication extends Model
     public function labelProfile(): BelongsTo
     {
         return $this->belongsTo(LabelProfile::class);
+    }
+
+    public function conversation(): HasOne
+    {
+        return $this->hasOne(
+            Conversation::class,
+            'label_application_id'
+        );
     }
 }

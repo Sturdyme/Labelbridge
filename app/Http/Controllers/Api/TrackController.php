@@ -35,7 +35,17 @@ class TrackController extends Controller
 
         return response()->json([
             'message' => 'Your uploaded songs were retrieved successfully.',
-            'tracks' => $tracks,
+            'tracks' => $tracks->map(fn ($track) => [
+    'id' => $track->id,
+    'title' => $track->title,
+    'description' => $track->description,
+    'genre' => $track->genre,
+    'audio_format' => $track->audio_format,
+    'cover_art_path' => $track->cover_art_path,
+    'status' => $track->status,
+    'published_at' => $track->published_at,
+    'created_at' => $track->created_at,
+]),
         ]);
     }
 
@@ -66,7 +76,7 @@ class TrackController extends Controller
             'audio' => [
                 'required',
                 'file',
-                'max:51200',
+                'max:204800',
                 'mimes:mp3,wav,m4a',
             ],
 
@@ -84,6 +94,13 @@ class TrackController extends Controller
             'tracks/' . $artist->id,
             'local'
         );
+
+
+if (!$audioPath) {
+    return response()->json([
+        'message' => 'The audio file could not be stored.',
+    ], 500);
+}
 
         $coverPath = null;
 
@@ -116,10 +133,20 @@ class TrackController extends Controller
             throw $exception;
         }
 
-        return response()->json([
-            'message' => 'Song uploaded successfully as a draft.',
-            'track' => $track,
-        ], 201);
+       return response()->json([
+    'message' => 'Song uploaded successfully as a draft.',
+    'track' => [
+        'id' => $track->id,
+        'title' => $track->title,
+        'description' => $track->description,
+        'genre' => $track->genre,
+        'audio_format' => $track->audio_format,
+        'cover_art_path' => $track->cover_art_path,
+        'status' => $track->status,
+        'published_at' => $track->published_at,
+        'created_at' => $track->created_at,
+    ],
+], 201);
     }
 
     public function stream(Request $request, Track $track)
@@ -212,6 +239,12 @@ if ($user->role === 'label' && $user->label_status !== 'approved') {
             ], 404);
         }
 
+        if ($track->status !== 'draft') {
+    return response()->json([
+        'message' => 'Only draft songs can be published.',
+    ], 422);
+     }
+
         // Publish the song and record its publication date.
         $track->update([
             'status' => 'published',
@@ -220,7 +253,17 @@ if ($user->role === 'label' && $user->label_status !== 'approved') {
 
         return response()->json([
             'message' => 'Song published successfully.',
-            'track' => $track->fresh(),
+            'track' => [
+                'id' => $track->id,
+                'title' => $track->title,
+                'description' => $track->description,
+                'genre' => $track->genre,
+                'audio_format' => $track->audio_format,
+                'cover_art_path' => $track->cover_art_path,
+                'status' => $track->status,
+                'published_at' => $track->published_at,
+                'created_at' => $track->created_at,
+            ],
         ]);
     }
 }

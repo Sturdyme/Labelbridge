@@ -17,10 +17,18 @@ class PointTransaction extends Model
         'description',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'points' => 'integer',
+            'balance_after' => 'integer',
+        ];
+    }
+
     public function artistProfile(): BelongsTo
     {
         return $this->belongsTo(ArtistProfile::class);
-    
+
     }
 
     public function labelApplication(): BelongsTo

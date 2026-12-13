@@ -5,7 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use App\Models\PointTransaction;
 
 class ArtistProfile extends Model
 {
@@ -26,6 +25,7 @@ class ArtistProfile extends Model
             'creative_roles' => 'array',
             'social_handles' => 'array',
             'social_visibility_expires_at' => 'datetime',
+            'points_balance' => 'integer',
         ];
     }
 
@@ -44,8 +44,18 @@ class ArtistProfile extends Model
         return $this->hasMany(LabelApplication::class);
     }
 
+    public function pointPurchases(): HasMany
+    {
+        return $this->hasMany(PointPurchase::class);
+    }
+
     public function pointTransactions(): HasMany
     {
         return $this->hasMany(PointTransaction::class);
+    }
+
+    public function socialVisibilitySubscriptions(): HasMany
+    {
+        return $this->hasMany(ArtistSocialVisibilitySubscription::class);
     }
 }

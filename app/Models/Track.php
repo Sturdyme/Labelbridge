@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Track extends Model
 {
@@ -31,5 +32,15 @@ class Track extends Model
     public function artistProfile(): BelongsTo
     {
         return $this->belongsTo(ArtistProfile::class);
+    }
+
+    public function likes(): HasMany
+    {
+        return $this->hasMany(TrackLike::class);
+    }
+
+    public function plays(): HasMany
+    {
+        return $this->hasMany(TrackPlay::class);
     }
 }
